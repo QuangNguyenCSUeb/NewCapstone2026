@@ -5,6 +5,9 @@
 **/.env.*
 !**/.env.example
 
+key.txt
+**/key.txt
+
 *.db
 *.sqlite
 *.sqlite3

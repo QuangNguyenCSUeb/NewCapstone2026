@@ -5,7 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     FLASK_HOST=0.0.0.0 \
     FLASK_PORT=5000 \
     FLASK_DEBUG=0 \
-    DATABASE_PATH=/app/data/compliance.db
+    DATABASE_PATH=/app/data/compliance.db \
+    PILOG_DIR=/pilog
 
 WORKDIR /app
 
@@ -21,7 +22,11 @@ COPY --chown=app:app frontend ./frontend
 
 USER app
 
-EXPOSE 5000
-VOLUME ["/app/data"]
+# Run from the backend directory because the application uses local-module
+# imports (config, api, database) rather than package-qualified imports.
+WORKDIR /app/backend
 
-CMD ["sh", "-c", "python -c 'from backend.app import initialize; initialize()' && exec gunicorn --bind 0.0.0.0:${FLASK_PORT} --workers 2 backend.app:app"]
+EXPOSE 5000
+VOLUME ["/app/data", "/pilog"]
+
+CMD ["sh", "-c", "python -c 'from app import initialize; initialize()' && exec gunicorn --bind 0.0.0.0:${PORT:-${FLASK_PORT}} --workers 2 app:app"]

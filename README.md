@@ -20,7 +20,6 @@ This project is designed to take a pasted system snapshot such as `uname -a`, `i
 ## Project structure
 
 ```text
-NewCapstone2026/
 ├── .env
 ├── .gitignore
 ├── Dockerfile
@@ -103,6 +102,7 @@ Every submitted scan is saved to a local SQLite database for:
 - latest result lookup
 - scan history view
 - detailed record inspection
+- all submitted scans are retained; new scans do not overwrite previous records
 
 ### 4. Web dashboard
 The UI includes:
@@ -134,7 +134,7 @@ FLASK_HOST=0.0.0.0
 FLASK_PORT=5000
 FLASK_DEBUG=false
 GEMINI_API_KEY=your_api_key_here
-AI_MODEL=gemini-3.1-flash-lite
+AI_MODEL=gemini-3.8-flash
 AI_MAX_TOKENS=1024
 ```
 
@@ -344,8 +344,13 @@ A `Dockerfile` is included in the project root. You can build and run it with:
 
 ```bash
 docker build -t sentinel-console .
-docker run -p 5000:5000 --env-file .env sentinel-console
+  docker run -p 5000:5000 --env-file .env \
+    -v /pilog:/pilog:ro sentinel-console
 ```
+
+  The Submit page's text-file dropdown reads `.txt` and `.log` files from the
+  Ubuntu VM's `/pilog` directory. Set `PILOG_DIR` and change the volume mount
+  if the directory is located elsewhere.
 
 ---
 

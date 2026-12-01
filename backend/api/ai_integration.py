@@ -1,31 +1,48 @@
-# api/ai_integration.py
-# Sends parsed output to the OpenAI API
-# Returns compliance results as structured JSON
-# No model training — OpenAI is called as an external API only
-
 import json
-import traceback
 import google.generativeai as genai
 from config import Config
 
-print(f"[AI] model={Config.AI_MODEL} key={bool(Config.GEMINI_API_KEY)} len={len(Config.GEMINI_API_KEY)}")
 genai.configure(api_key=Config.GEMINI_API_KEY)
 model = genai.GenerativeModel(Config.AI_MODEL)
 
 
 def analyze_compliance(sections: dict, summary: dict) -> dict:
+    if not Config.GEMINI_API_KEY:
+        message = "Gemini API key is not configured. Add GEMINI_API_KEY to .env and restart the server."
+        print(f"[AI ERROR] {message}")
+        return {
+            "items": [],
+            "summary": message,
+            "raw": message,
+            "error": message
+        }
+
     prompt = _build_prompt(sections, summary)
     try:
         response = model.generate_content(prompt)
         return _parse_response(response.text)
     except Exception as e:
-        traceback.print_exc()
+        error_text = str(e)
+        summary = _friendly_error(type(e).__name__, error_text)
+        print(f"[AI ERROR] {type(e).__name__}: {error_text}")
         return {
             "items":   [],
-            "summary": "AI unavailable — server may be offline. Please try again during the next online window.",
-            "raw":     str(e),
-            "error":   str(e)
+            "summary": summary,
+            "raw":     error_text,
+            "error":   error_text
         }
+
+
+def _friendly_error(error_type: str, error_text: str) -> str:
+    """Turn common Gemini failures into a message users can act on."""
+    lowered = f"{error_type} {error_text}".lower()
+    if "quota" in lowered or "resourceexhausted" in lowered or "429" in lowered:
+        return "Gemini quota exceeded for this API key. Check billing or wait for the quota to reset."
+    if "api key" in lowered or "permission" in lowered or "401" in lowered or "403" in lowered:
+        return "Gemini authentication failed. Check GEMINI_API_KEY in .env and restart the server."
+    if "model" in lowered and ("not found" in lowered or "invalid" in lowered):
+        return f"Gemini model '{Config.AI_MODEL}' is unavailable. Choose a valid model in .env."
+    return "AI unavailable. Check the server log and try again."
 
 
 def _build_prompt(sections: dict, summary: dict) -> str:
@@ -52,7 +69,7 @@ def _build_prompt(sections: dict, summary: dict) -> str:
 {sections.get("uptime", "Not provided")}
 
 ## Compliance Rules
-1. OS: Is the Linux kernel version 5.10 or above?
+1. OS: Is the Linux kernel version 4.10 or above?
 2. OS: Is the OS a recognized stable release (Debian, Ubuntu, Raspberry Pi OS)?
 3. CPU: Is the CPU architecture 64-bit (aarch64 or x86_64)?
 4. CPU: Is the CPU load average below 80% capacity?
@@ -70,7 +87,7 @@ Return ONLY a valid JSON object. No explanation, no markdown, no code fences.
   "items": [
     {{
       "category": "OS",
-      "label": "Kernel version 5.10 or above",
+      "label": "Kernel version 4.10 or above",
       "value": "<actual value found>",
       "compliant": 1,
       "suggestion": ""

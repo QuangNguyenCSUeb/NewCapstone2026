@@ -1,16 +1,122 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sentinel Console / History</title>
-  <link rel="stylesheet" href="/style.css">
+  <title>Compliance Monitor — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar"><a class="brand" href="/"><span class="brand-mark">S</span><span>Sentinel <em>Console</em></span></a><nav class="nav-links" aria-label="Primary navigation"><a href="/">Dashboard</a><a class="active" href="/report">History</a></nav><div class="connection"><span class="pulse"></span><span>Archive</span></div></header>
-    <main><section class="hero compact-hero"><div><p class="eyebrow">Archive / assessment trail</p><h1>Scan history</h1><p class="hero-copy">A running record of every system snapshot analyzed in this workspace.</p></div></section><section class="results-section history-section"><div class="section-heading"><div><p class="eyebrow">All assessments</p><h2>Recent activity</h2></div><a class="button button-secondary" href="/">New scan <span class="arrow">↗</span></a></div><div class="table-wrap"><table><thead><tr><th>Scan</th><th>Created</th><th>Summary</th><th>Open</th></tr></thead><tbody id="historyBody"><tr><td colspan="4" class="table-empty">Loading archive...</td></tr></tbody></table></div></section></main><footer><span>Sentinel Console</span><span>Local analysis workspace</span></footer>
-  </div>
-  <script src="/app.js"></script>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">CM</span>
+      <span>
+        <strong>Compliance Monitor</strong>
+        <small>Read-only dashboard</small>
+      </span>
+    </a>
+    <nav>
+      <a href="/">Submit</a>
+      <a class="active" href="/report">Dashboard</a>
+    </nav>
+    <div class="health" id="healthBadge">
+      <span class="dot"></span>
+      <span id="connectionText">Checking API</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">Latest assessment</p>
+      <h1>Compliance dashboard</h1>
+      <p class="lede" id="reportIntro">This view is read-only. Submit new output from the Submit page to replace the stored scan.</p>
+    </section>
+
+    <div id="reportEmpty" class="card empty">
+      <p>No scan has been stored yet.</p>
+      <a class="btn primary" href="/">Submit scan output</a>
+    </div>
+
+    <div id="reportContent" class="hidden">
+      <section class="grid-3">
+        <article class="card">
+          <h2>Score</h2>
+          <div class="score-block">
+            <div>
+              <p class="hint">Pass rate</p>
+              <p class="score-label" id="scoreText">--</p>
+            </div>
+            <div class="score-circle" id="scoreValue">--</div>
+          </div>
+          <div class="meter"><span id="scoreMeter"></span></div>
+          <p id="summaryText" class="summary"></p>
+          <p class="hint" id="lastUpdated"></p>
+        </article>
+
+        <article class="card">
+          <h2>Pass vs fail</h2>
+          <canvas id="passFailChart" width="320" height="220" aria-label="Pass versus fail chart"></canvas>
+        </article>
+
+        <article class="card">
+          <h2>By category</h2>
+          <canvas id="categoryChart" width="320" height="220" aria-label="Category compliance chart"></canvas>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Parsed system snapshot</h2>
+        <dl class="spec-grid" id="specGrid"></dl>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Ten compliance rules</h2>
+          <p class="hint">Stored in SQLite and overwritten on each new submit</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Rule</th>
+                <th>Observed</th>
+                <th>Result</th>
+                <th>Suggestion</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Scan archive</h2>
+        <p class="hint">All submitted scans are retained in the archive.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scan</th>
+                <th>Created</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="3" class="empty-cell">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Quang Nguyen · Reynard Gallo</span>
+    <span>Cal State East Bay Capstone 2026</span>
+  </footer>
+
+  <script src="/js/charts.js"></script>
+  <script src="/js/dashboard.js"></script>
 </body>
 </html>

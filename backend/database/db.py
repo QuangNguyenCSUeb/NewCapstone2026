@@ -13,17 +13,6 @@ def get_db():
     return conn
 
 
-def clear_all_scans() -> None:
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute("DELETE FROM compliance_item")
-    cursor.execute("DELETE FROM scan_result")
-    cursor.execute("DELETE FROM sqlite_sequence WHERE name='scan_result'")
-    cursor.execute("DELETE FROM sqlite_sequence WHERE name='compliance_item'")
-    conn.commit()
-    conn.close()
-
-
 def save_scan(raw_output: str, ai_summary: str, ai_raw: str) -> int:
     conn = get_db()
     cursor = conn.cursor()
